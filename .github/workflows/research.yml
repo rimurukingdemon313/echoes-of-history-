@@ -1,0 +1,23 @@
+name: research
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [studio/topics.json, studio/research.py]
+permissions: {contents: write}
+concurrency: research
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 studio/research.py
+      - if: always()
+        run: |
+          git config user.name "echoes-bot"
+          git config user.email "echoes-bot@users.noreply.github.com"
+          git add studio/research
+          git diff --cached --quiet && exit 0
+          git commit -m "Add research packs"
+          git pull --rebase origin main && git push
